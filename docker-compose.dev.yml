@@ -1,0 +1,57 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: railops_postgres_dev
+    environment:
+      POSTGRES_DB: railops
+      POSTGRES_USER: railops
+      POSTGRES_PASSWORD: railops_secret_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    networks:
+      - railops_dev_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: railops_redis_dev
+    command: redis-server --requirepass redis_secret_password
+    ports:
+      - "6379:6379"
+    networks:
+      - railops_dev_net
+
+  minio:
+    image: minio/minio:latest
+    container_name: railops_minio_dev
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin_secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - railops_dev_net
+
+  opensearch:
+    image: opensearchproject/opensearch:2.11.0
+    container_name: railops_opensearch_dev
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms256m -Xmx256m"
+    ports:
+      - "9200:9200"
+    networks:
+      - railops_dev_net
+
+volumes:
+  postgres_dev_data:
+
+networks:
+  railops_dev_net:
+    driver: bridge
